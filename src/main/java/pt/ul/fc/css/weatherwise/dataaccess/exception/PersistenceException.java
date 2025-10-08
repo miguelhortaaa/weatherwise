@@ -1,4 +1,4 @@
-package dataaccess.exception;
+package pt.ul.fc.css.weatherwise.dataaccess.exception;
 
 public class PersistenceException extends Exception {
 
