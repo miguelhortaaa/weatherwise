@@ -1,4 +1,4 @@
-package business.exception;
+package pt.ul.fc.css.weatherwise.business.exception;
 
 public class ApplicationException extends Exception {
 

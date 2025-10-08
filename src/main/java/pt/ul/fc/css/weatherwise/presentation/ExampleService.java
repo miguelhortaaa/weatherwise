@@ -1,4 +1,4 @@
-package presentation;
+package pt.ul.fc.css.weatherwise.presentation;
 
 public class ExampleService {
 
