@@ -24,7 +24,7 @@ O projeto tem ainda os seguintes requisitos:
 - A aplicação não necessita de um sistema de autenticação nesta fase mas é necessário registar o autor de cada consulta.
 - Toda a informação deverá ser armazenada numa base de dados relacional (ex: PostgreSQL).
 - A plataforma deverá ser implementada em **Java (versão 17 ou superior)**, sem o uso de frameworks de aplicação como o Spring Boot. A camada de dados será implementada utilizando **JDBC (Java Database Connectivity)**.
-- O projeto deve ser dividido em camadas. Não há uma camada de apresentação. A camada de negócios deverá seguir o padrão arquitetural **Transaction Script**. Cada caso de uso corresponderá a um procedimento no código. A camada de acesso aos dados será implementada utilizando o padrão **Row Datagate Gateway**.
+- O projeto deve ser dividido em camadas. Não há uma camada de apresentação. A camada de negócios deverá seguir o padrão arquitetural **Transaction Script**. Cada caso de uso corresponderá a um procedimento no código. A camada de acesso aos dados será implementada utilizando o padrão **Row Data Gateway**.
 - O repositório deve aceitar apenas código com o nível de qualidade aceite pela equipa (ex.: *pre-commit*, testes unitários).
 - O projeto correrá num ambiente Docker (será a forma de deploy no servidor de produção).
 - É **obrigatório** o uso de *testes unitários* e *testes de integração* para garantir a qualidade do código. A cobertura mínima de testes deverá ser de 80\% do código.
