@@ -12,6 +12,7 @@ services:
     container_name: pgserver
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      - ./scripts:/docker-entrypoint-initdb.d
     expose:
       - 5432
     ports:
@@ -24,22 +25,7 @@ services:
       - POSTGRES_DB=testdb
     restart: unless-stopped
 
-  # APP*****************************************
-  springbootapp:
-    image: springbootapp:latest
-    build:
-      context: .
-    container_name: springbootapp
-    expose:
-      - 8080
-    ports:
-      - 8080:8080
-    restart: unless-stopped
-    depends_on:
-      - pgserver
-    networks:
-      - dbnet
-    command: /bin/bash
+
 
 volumes:
   postgres-data:
