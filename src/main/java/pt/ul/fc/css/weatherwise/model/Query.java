@@ -6,13 +6,11 @@ public class Query {
     private String autor;
     private String localidade;
     private LocalDateTime dateTime;
-    private WeatherData weatherData;
 
-    public Query(String autor, String localidade, LocalDateTime dateTime, WeatherData weatherData) {
+    public Query(String autor, String localidade, LocalDateTime dateTime) {
         this.autor = autor;
         this.localidade = localidade;
         this.dateTime = dateTime;
-        this.weatherData = weatherData;
     }
 
     public String getAutor() {
@@ -25,9 +23,5 @@ public class Query {
 
     public LocalDateTime getDateTime() {
         return dateTime;
-    }
-
-    public WeatherData getWeatherData() {
-        return weatherData;
     }
 }
