@@ -109,6 +109,22 @@ public class PrevisaoRowDataGateway {
         }
     }
 
+    // Devolve a previsão para uma data/localidade.
+    public static PrevisaoRowDataGateway findByDate(int localidadeId, LocalDate dataDia) throws PersistenceException, RecordNotFoundException {
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(FIND_BY_DATE_SQL)) {
+            stmt.setInt(1, localidadeId);
+            stmt.setDate(2, java.sql.Date.valueOf(dataDia));
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (!rs.next()) throw new RecordNotFoundException("Nenhuma previsão encontrada.");
+                return load(rs);
+            }
+        } catch (SQLException e) {
+            throw new PersistenceException("Erro ao procurar previsão.", e);
+        }
+    }
+
 
     // Devolve a previsão mais recente para uma localidade.
     public static PrevisaoRowDataGateway findLatestByLocalidade(int localidadeId) throws PersistenceException, RecordNotFoundException {
