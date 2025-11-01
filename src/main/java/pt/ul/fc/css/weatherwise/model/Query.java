@@ -1,13 +1,14 @@
 package pt.ul.fc.css.weatherwise.model;
 
-import java.security.Timestamp;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class Query {
     private String autor;
     private String localidade;
-    private Timestamp dateTime;
+    private LocalDateTime dateTime;
 
-    public Query(String autor, String localidade, Timestamp dateTime) {
+    public Query(String autor, String localidade, LocalDateTime dateTime) {
         this.autor = autor;
         this.localidade = localidade;
         this.dateTime = dateTime;
@@ -21,7 +22,12 @@ public class Query {
         return localidade;
     }
 
-    public Timestamp getDateTime() {
+    public LocalDateTime getDateTime() {
         return dateTime;
+    }
+
+    public String getDateTimeFormatted() {
+        DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE_TIME;
+        return dateTime.format(formatter);
     }
 }
