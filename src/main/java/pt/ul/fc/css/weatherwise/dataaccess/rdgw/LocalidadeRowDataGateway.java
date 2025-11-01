@@ -13,7 +13,7 @@ public class LocalidadeRowDataGateway {
     private int id;
     private String nome;
 
-    // --- SQL ---
+    // SQL 
     private static final String INSERT_SQL =
         "INSERT INTO localidade (nome) VALUES (?)";
     private static final String GET_BY_ID_SQL =
@@ -21,12 +21,12 @@ public class LocalidadeRowDataGateway {
     private static final String GET_BY_NAME_SQL =
         "SELECT id, nome FROM localidade WHERE nome = ?";
 
-    // Construtor público (novo registo, sem id)
+    // Construtor público (novo registo quando id é gerado)
     public LocalidadeRowDataGateway(String nome) {
         this.nome = nome;
     }
 
-    // Construtor privado (carregado da BD com id)
+    // Construtor privado (carregado da BD id já existe)
     private LocalidadeRowDataGateway(int id, String nome) {
         this.id = id;
         this.nome = nome;
@@ -40,7 +40,7 @@ public class LocalidadeRowDataGateway {
     // INSERT
     public void insert() throws PersistenceException {
         if (nome == null || nome.isBlank()) {
-            throw new PersistenceException("Nome de localidade inválido (vazio ou nulo).");
+            throw new PersistenceException("Nome de localidade errado (vazio ou nulo).");
         }
         try (java.sql.Connection conn = DatabaseConnection.getConnection();
             java.sql.PreparedStatement stmt =
@@ -53,16 +53,15 @@ public class LocalidadeRowDataGateway {
                 if (rs.next()) {
                     this.id = rs.getInt(1);
                 } else {
-                    throw new PersistenceException("Falha ao obter ID gerado para Localidade.");
+                    throw new PersistenceException("Erro ao tentar obter ID gerado para Localidade.");
                 }
             }
 
         } catch (SQLException e) {
-            // 23505 = unique_violation no PostgreSQL
-            if ("23505".equals(e.getSQLState())) {
+            if ("23505".equals(e.getSQLState())) {  // 23505 = código para unique_violation no PostgreSQL
                 throw new PersistenceException("Nome de localidade já existe: " + nome, e);
             }
-            throw new PersistenceException("Erro a inserir Localidade.", e);
+            throw new PersistenceException("Erro a inserir a Localidade.", e);
         }
     }
 
@@ -99,7 +98,7 @@ public class LocalidadeRowDataGateway {
 
     
 
-    // Helper: converte ResultSet em RDGW
+    // Helper
     private static LocalidadeRowDataGateway load(ResultSet rs) throws SQLException {
         return new LocalidadeRowDataGateway(
             rs.getInt("id"),
