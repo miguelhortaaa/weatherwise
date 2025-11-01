@@ -1,13 +1,13 @@
 package pt.ul.fc.css.weatherwise.model;
 
-import java.time.LocalDateTime;
+import java.security.Timestamp;
 
 public class Query {
     private String autor;
     private String localidade;
-    private LocalDateTime dateTime;
+    private Timestamp dateTime;
 
-    public Query(String autor, String localidade, LocalDateTime dateTime) {
+    public Query(String autor, String localidade, Timestamp dateTime) {
         this.autor = autor;
         this.localidade = localidade;
         this.dateTime = dateTime;
@@ -21,7 +21,7 @@ public class Query {
         return localidade;
     }
 
-    public LocalDateTime getDateTime() {
+    public Timestamp getDateTime() {
         return dateTime;
     }
 }
