@@ -2,8 +2,6 @@ package pt.ul.fc.css.weatherwise.model;
 
 import java.time.LocalDateTime;
 
-import org.springframework.cglib.core.Local;
-
 public class Query {
     private String autor;
     private String localidade;
