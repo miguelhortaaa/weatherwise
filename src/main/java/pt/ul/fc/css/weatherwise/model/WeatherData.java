@@ -3,9 +3,9 @@ package pt.ul.fc.css.weatherwise.model;
 public class WeatherData {
     private String localidade;
     private String condicao;
-    private Integer temperatura;
+    private Double temperatura;
 
-    public WeatherData(String localidade, String condicao, Integer temperatura) { ;
+    public WeatherData(String localidade, String condicao, Double temperatura) { ;
         this.localidade = localidade;
         this.condicao = condicao;
         this.temperatura = temperatura;
@@ -19,7 +19,7 @@ public class WeatherData {
         return condicao;
     }
 
-    public Integer getTemperatura() {
+    public Double getTemperatura() {
         return temperatura;
     }
 }
