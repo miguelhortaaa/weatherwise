@@ -111,13 +111,21 @@ public class WeatherServiceTransactionScripts {
             modaCount.put(previsao.getCondicao(), modaCount.getOrDefault(previsao.getCondicao(), 0) + 1);
         }
 
+        // Get moda (2 phase)
         String moda = null;
         int maxCount = 0;
 
-        for (Map.Entry<String, Integer> entry : modaCount.entrySet()) {
-            if (entry.getValue() >= maxCount) {
-                maxCount = entry.getValue();
-                moda = entry.getKey();
+        for (Integer count : modaCount.values()) {
+            if (count > maxCount) {
+                maxCount = count;
+            }
+        }
+
+        for (PrevisaoRowDataGateway previsao : previsoes) {
+            String currentCondicao = previsao.getCondicao();
+            if (modaCount.get(currentCondicao) == maxCount) {
+                moda = currentCondicao;
+                break;
             }
         }
 
