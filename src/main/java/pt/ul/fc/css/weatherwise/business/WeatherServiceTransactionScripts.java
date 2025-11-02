@@ -73,7 +73,7 @@ public class WeatherServiceTransactionScripts {
      * @param autor o autor da consulta
      * @param localidade a localidade para a qual se deseja estimar a previsão
      * @param dias o número de dias para a qual se deseja estimar a previsão
-     * @return a condição futura para a localidade, devolve a primeira moda com valor mais alto
+     * @return a condição futura para a localidade, devolve a última moda com valor mais alto
      * @throws ApplicationException se ocorrer um erro de aplicacao (ou se não houver previsões registadas)
      */
     public String estimarPrevisao(String autor, String localidade, int dias) throws ApplicationException {
@@ -115,7 +115,7 @@ public class WeatherServiceTransactionScripts {
         int maxCount = 0;
 
         for (Map.Entry<String, Integer> entry : modaCount.entrySet()) {
-            if (entry.getValue() > maxCount) {
+            if (entry.getValue() >= maxCount) {
                 maxCount = entry.getValue();
                 moda = entry.getKey();
             }
