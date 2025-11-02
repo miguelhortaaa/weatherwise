@@ -2,13 +2,18 @@ package pt.ul.fc.css.weatherwise.client;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.util.List;
 
+import pt.ul.fc.css.weatherwise.business.WeatherServiceTransactionScripts;
+import pt.ul.fc.css.weatherwise.business.exception.ApplicationException;
 import pt.ul.fc.css.weatherwise.dataaccess.DataSource;
 import pt.ul.fc.css.weatherwise.dataaccess.exception.PersistenceException;
 import pt.ul.fc.css.weatherwise.dataaccess.rdgw.ConsultaRowDataGateway;
 import pt.ul.fc.css.weatherwise.dataaccess.rdgw.LocalidadeRowDataGateway;
 import pt.ul.fc.css.weatherwise.dataaccess.rdgw.PrevisaoRowDataGateway;
 import pt.ul.fc.css.weatherwise.dbutils.SetupDatabase;
+import pt.ul.fc.css.weatherwise.model.WeatherData;
+import pt.ul.fc.css.weatherwise.model.Query;
 
 /**
  * Cliente simples para testar a ligação à BD e as RDGW.
@@ -40,6 +45,55 @@ public class SimpleClient {
                     "duarte", Timestamp.valueOf(java.time.LocalDateTime.now()), nova.getId());
             consulta.insert();
             System.out.println("Consulta registada.");
+
+
+            System.out.println("=== WeatherServiceTransactionScripts Tests ===");
+
+            WeatherServiceTransactionScripts service = new WeatherServiceTransactionScripts();
+
+            // Teste: consultar previsão atual
+            try {
+                WeatherData data = service.consultarPrevisaoAtual("Artur", "Lisboa");
+                System.out.println("[Consultar Previsão Atual] Lisboa -> " + data.getCondicao() + " " + data.getTemperatura() + "ºC");
+            } catch (ApplicationException e) {
+                System.err.println("[Consultar Previsão Atual] Erro: " + e.getMessage());
+            }
+
+            // Teste: atualizar/criar previsão
+            try {
+                LocalDate dataHoje = LocalDate.now();
+                service.atualizarPrevisao("Lisboa", dataHoje, "Nublado", 20);
+                System.out.println("[Atualizar Previsão] Previsão de Lisboa para " + dataHoje + " atualizada/criada.");
+            } catch (ApplicationException e) {
+                System.err.println("[Atualizar Previsão] Erro: " + e.getMessage());
+            }
+
+            // Teste: consultar previsão atual
+            try {
+                WeatherData data = service.consultarPrevisaoAtual("Artur", "Lisboa");
+                System.out.println("[Consultar Previsão Atual] Lisboa -> " + data.getCondicao() + " " + data.getTemperatura() + "ºC");
+            } catch (ApplicationException e) {
+                System.err.println("[Consultar Previsão Atual] Erro: " + e.getMessage());
+            }
+
+            // Teste: obter histórico de consultas
+            try {
+                List<Query> historico = service.obterHistoricoConsultas();
+                System.out.println("[Histórico de Consultas]");
+                for (Query q : historico) {
+                    System.out.println(" - " + q.getAutor() + " consultou " + q.getLocalidade() + " em " + q.getDateTimeFormatted());
+                }
+            } catch (ApplicationException e) {
+                System.err.println("[Histórico de Consultas] Erro: " + e.getMessage());
+            }
+
+            // Teste: estimar previsão futura
+            try {
+                String estimada = service.estimarPrevisao("Duarte", "Lisboa", 5);
+                System.out.println("[Estimar Previsão] Estimada para Lisboa (últimos 5 dias): " + estimada);
+            } catch (ApplicationException e) {
+                System.err.println("[Estimar Previsão] Erro: " + e.getMessage());
+            }
 
             System.out.println("=== Teste concluído com sucesso ===");
 
