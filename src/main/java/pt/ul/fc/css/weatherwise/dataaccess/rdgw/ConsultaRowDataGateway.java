@@ -9,7 +9,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
-import pt.ul.fc.css.weatherwise.dataaccess.DatabaseConnection;
+import pt.ul.fc.css.weatherwise.dataaccess.DataSource;
 import pt.ul.fc.css.weatherwise.dataaccess.exception.PersistenceException;
 
 
@@ -57,7 +57,7 @@ public class ConsultaRowDataGateway {
 
     // INSERT
     public void insert() throws PersistenceException {
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DataSource.INSTANCE.newConnection();
              PreparedStatement stmt = conn.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, autor);
@@ -78,7 +78,7 @@ public class ConsultaRowDataGateway {
     public static List<ConsultaRowDataGateway> findAll() throws PersistenceException {
         List<ConsultaRowDataGateway> consultas = new ArrayList<>();
 
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DataSource.INSTANCE.newConnection();
              PreparedStatement stmt = conn.prepareStatement(FIND_ALL_SQL);
              ResultSet rs = stmt.executeQuery()) {
 
@@ -93,7 +93,7 @@ public class ConsultaRowDataGateway {
     // Histórico por localidade
     public static List<ConsultaRowDataGateway> findByLocalidade(int localidadeId) throws PersistenceException {
         List<ConsultaRowDataGateway> consultas = new ArrayList<>();
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DataSource.INSTANCE.newConnection();
              PreparedStatement stmt = conn.prepareStatement(FIND_BY_LOCALIDADE_SQL)) {
             stmt.setInt(1, localidadeId);
 

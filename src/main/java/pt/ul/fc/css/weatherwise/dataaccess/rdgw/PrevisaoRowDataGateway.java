@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import pt.ul.fc.css.weatherwise.dataaccess.DatabaseConnection;
+import pt.ul.fc.css.weatherwise.dataaccess.DataSource;
 import pt.ul.fc.css.weatherwise.dataaccess.exception.PersistenceException;
 import pt.ul.fc.css.weatherwise.dataaccess.exception.RecordNotFoundException;
 
@@ -72,7 +72,7 @@ public class PrevisaoRowDataGateway {
 
     // INSERT de uma nova previsão ou atualiza-a se esta já existe para a data/localidade em questão.
     public void insertOrUpdate() throws PersistenceException {
-        try (Connection conn = DatabaseConnection.getConnection()) {               
+        try (Connection conn = DataSource.INSTANCE.newConnection()) {
             try (PreparedStatement stmt = conn.prepareStatement(FIND_BY_DATE_SQL)) { // Verifica se já existe previsão para a data/localidade 
                 stmt.setInt(1, localidadeId);
                 stmt.setDate(2, java.sql.Date.valueOf(dataDia));
@@ -111,7 +111,7 @@ public class PrevisaoRowDataGateway {
 
     // Devolve a previsão para uma data/localidade.
     public static PrevisaoRowDataGateway findByDate(int localidadeId, LocalDate dataDia) throws PersistenceException, RecordNotFoundException {
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DataSource.INSTANCE.newConnection();
              PreparedStatement stmt = conn.prepareStatement(FIND_BY_DATE_SQL)) {
             stmt.setInt(1, localidadeId);
             stmt.setDate(2, java.sql.Date.valueOf(dataDia));
@@ -128,7 +128,7 @@ public class PrevisaoRowDataGateway {
 
     // Devolve a previsão mais recente para uma localidade.
     public static PrevisaoRowDataGateway findLatestByLocalidade(int localidadeId) throws PersistenceException, RecordNotFoundException {
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DataSource.INSTANCE.newConnection();
              PreparedStatement stmt = conn.prepareStatement(FIND_LATEST_SQL)) {
             stmt.setInt(1, localidadeId);
 
@@ -145,7 +145,7 @@ public class PrevisaoRowDataGateway {
     // Retorna as últimas N previsões para uma localidade.
     public static List<PrevisaoRowDataGateway> findLastNDays(int localidadeId, int nDias) throws PersistenceException {
         List<PrevisaoRowDataGateway> lista = new ArrayList<>();
-        try (Connection conn = DatabaseConnection.getConnection();
+        try (Connection conn = DataSource.INSTANCE.newConnection();
              PreparedStatement stmt = conn.prepareStatement(FIND_LAST_N_SQL)) {
 
             stmt.setInt(1, localidadeId);

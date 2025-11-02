@@ -4,7 +4,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import pt.ul.fc.css.weatherwise.dataaccess.DatabaseConnection;
+import pt.ul.fc.css.weatherwise.dataaccess.DataSource;
 import pt.ul.fc.css.weatherwise.dataaccess.exception.PersistenceException;
 import pt.ul.fc.css.weatherwise.dataaccess.exception.RecordNotFoundException;
 
@@ -42,7 +42,7 @@ public class LocalidadeRowDataGateway {
         if (nome == null || nome.isBlank()) {
             throw new PersistenceException("Nome de localidade errado (vazio ou nulo).");
         }
-        try (java.sql.Connection conn = DatabaseConnection.getConnection();
+        try (java.sql.Connection conn = DataSource.INSTANCE.newConnection();
             java.sql.PreparedStatement stmt =
                 conn.prepareStatement(INSERT_SQL, java.sql.Statement.RETURN_GENERATED_KEYS)) {
 
@@ -68,7 +68,7 @@ public class LocalidadeRowDataGateway {
 
     // FIND by id
     public static LocalidadeRowDataGateway find(int id) throws PersistenceException, RecordNotFoundException {
-        try (java.sql.Connection conn = DatabaseConnection.getConnection();
+        try (java.sql.Connection conn = DataSource.INSTANCE.newConnection();
              PreparedStatement stmt = conn.prepareStatement(GET_BY_ID_SQL)) {
             stmt.setInt(1, id);
 
@@ -83,7 +83,7 @@ public class LocalidadeRowDataGateway {
 
     // FIND by name
     public static LocalidadeRowDataGateway findByName(String nome) throws PersistenceException, RecordNotFoundException {
-        try (java.sql.Connection conn = DatabaseConnection.getConnection();
+        try (java.sql.Connection conn = DataSource.INSTANCE.newConnection();
              PreparedStatement stmt = conn.prepareStatement(GET_BY_NAME_SQL)) {
             stmt.setString(1, nome);
 
