@@ -142,7 +142,7 @@ public class WeatherServiceTransactionScripts {
 
   /**
    * Atualiza a previsão para uma localidade específica. Atualiza ou cria (caso não exista) a
-   * previsão para a localidade e data especificadas.
+   * previsão para a localidade (que também é criada caso não exista) e data especificadas.
    *
    * @param localidade a localidade para a qual se deseja atualizar a previsão
    * @param data a data para a qual se deseja atualizar a previsão
@@ -159,7 +159,13 @@ public class WeatherServiceTransactionScripts {
     try {
       localidadeId = LocalidadeRowDataGateway.findByName(localidade).getId();
     } catch (RecordNotFoundException e) {
-      throw new ApplicationException("Localidade com nome" + localidade + " não encontrada");
+      LocalidadeRowDataGateway newLocalidade = new LocalidadeRowDataGateway(localidade);
+      try {
+        newLocalidade.insert();
+      } catch (PersistenceException e1) {
+        throw new ApplicationException("Erro de persistencia ao criar localidade");
+      }
+      localidadeId = newLocalidade.getId();
     } catch (PersistenceException e) {
       throw new ApplicationException("Erro de persistencia ao obter localidade");
     }
