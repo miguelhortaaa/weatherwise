@@ -125,18 +125,21 @@ public class SimpleClient {
       try {
         String[] topUser = service.encontrarTopUtilizadorPorLocalidade("Braga");
         System.out.println(
-            "[Top Utilizador] Em Braga: " + topUser[0] + " com " + topUser[1] + " consultas");
+            "[Top Utilizador] Em Braga: " + topUser[0] + " com " + topUser[1] + " consulta(s)");
       } catch (ApplicationException e) {
         System.err.println("[Top Utilizador] Erro: " + e.getMessage());
       }
 
-      // 5. Qual foi a condição climática mais frequente em "Coimbra" no último mês?
+      // 5/4. Qual foi a condição climática mais frequente em "Coimbra" nos últimos 6 dias?
+
       try {
-        LocalDate fim = LocalDate.now();
-        LocalDate inicio = fim.minusMonths(1);
-        String condicaoFrequente = service.encontrarCondicaoMaisFrequente("Coimbra", inicio, fim);
+        int dias = 6;
+        String condicaoFrequente = service.estimarPrevisao("Miguel", "Coimbra", dias);
         System.out.println(
-            "[Condição Mais Frequente] Em Coimbra no último mês: " + condicaoFrequente);
+            "[Condição Mais Frequente] Em Coimbra no(s) último(s) "
+                + dias
+                + "dia(s): "
+                + condicaoFrequente);
       } catch (ApplicationException e) {
         System.err.println("[Condição Mais Frequente] Erro: " + e.getMessage());
       }

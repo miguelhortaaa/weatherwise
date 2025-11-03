@@ -39,10 +39,6 @@ public class PrevisaoRowDataGateway {
       "SELECT id, data_dia, condicao, temperatura, localidade_id "
           + "FROM previsao WHERE localidade_id = ? ORDER BY data_dia DESC LIMIT ?";
 
-  private static final String FIND_MOST_FREQUENT_CONDICAO_IN_RANGE_SQL =
-      "SELECT condicao FROM previsao WHERE localidade_id = ? AND data_dia BETWEEN ? AND ? "
-          + "GROUP BY condicao ORDER BY COUNT(*) DESC LIMIT 1";
-
   // Construtor público (novo registo)
   public PrevisaoRowDataGateway(
       LocalDate dataDia, String condicao, double temperatura, int localidadeId) {
@@ -196,31 +192,6 @@ public class PrevisaoRowDataGateway {
 
     } catch (SQLException e) {
       throw new PersistenceException("Erro ao obter o histórico das previsões.", e);
-    }
-  }
-
-  // Encontrar condição mais frequente num período
-  public static String findMostFrequentCondicao(
-      int localidadeId, LocalDate startDate, LocalDate endDate)
-      throws PersistenceException, RecordNotFoundException {
-
-    try (Connection conn = DataSource.INSTANCE.newConnection();
-        PreparedStatement stmt = conn.prepareStatement(FIND_MOST_FREQUENT_CONDICAO_IN_RANGE_SQL)) {
-
-      stmt.setInt(1, localidadeId);
-      stmt.setDate(2, java.sql.Date.valueOf(startDate));
-      stmt.setDate(3, java.sql.Date.valueOf(endDate));
-
-      try (ResultSet rs = stmt.executeQuery()) {
-        if (rs.next()) {
-          return rs.getString("condicao");
-        }
-        throw new RecordNotFoundException(
-            "Nenhuma previsão encontrada para o período especificado.");
-      }
-
-    } catch (SQLException e) {
-      throw new PersistenceException("Erro ao encontrar condição mais frequente.", e);
     }
   }
 

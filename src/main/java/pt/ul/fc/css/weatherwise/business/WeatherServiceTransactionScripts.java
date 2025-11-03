@@ -245,21 +245,4 @@ public class WeatherServiceTransactionScripts {
       throw new ApplicationException("Erro ao encontrar top utilizador para " + localidade);
     }
   }
-
-  /** Encontra a condição climática mais frequente numa localidade durante um período */
-  public String encontrarCondicaoMaisFrequente(String localidade, LocalDate inicio, LocalDate fim)
-      throws ApplicationException {
-
-    try {
-      LocalidadeRowDataGateway localidadeGateway = LocalidadeRowDataGateway.findByName(localidade);
-      return PrevisaoRowDataGateway.findMostFrequentCondicao(
-          localidadeGateway.getId(), inicio, fim);
-    } catch (RecordNotFoundException e) {
-      throw new ApplicationException(
-          "Localidade não encontrada ou sem dados no período: " + localidade);
-    } catch (PersistenceException e) {
-      throw new ApplicationException(
-          "Erro ao encontrar condição mais frequente para " + localidade);
-    }
-  }
 }
