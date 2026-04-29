@@ -38,6 +38,24 @@ public class WeatherService {
     return weatherTS.estimarPrevisao(autor, localidade, dias);
   }
 
+  /** Estima a previsão futura baseada nos últimos N dias usando coordenadas */
+  public String estimarPrevisao(String autor, double latitude, double longitude, int dias)
+      throws ApplicationException {
+    return weatherTS.estimarPrevisao(autor, latitude, longitude, dias);
+  }
+
+  /** Estima a temperatura média futura baseada nos últimos N dias */
+  public double estimarTemperatura(String autor, String localidade, int dias)
+      throws ApplicationException {
+    return weatherTS.estimarTemperatura(autor, localidade, dias);
+  }
+
+  /** Estima a temperatura média futura baseada nos últimos N dias usando coordenadas */
+  public double estimarTemperatura(String autor, double latitude, double longitude, int dias)
+      throws ApplicationException {
+    return weatherTS.estimarTemperatura(autor, latitude, longitude, dias);
+  }
+
   /** Conta quantas vezes uma localidade foi consultada */
   public int contarConsultasPorLocalidade(String localidade) throws ApplicationException {
     return weatherTS.contarConsultasPorLocalidade(localidade);

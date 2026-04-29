@@ -109,6 +109,39 @@ public class SimpleClient {
         System.err.println("[Estimar Previsão] Erro: " + e.getMessage());
       }
 
+      // Teste: estimar previsão futura usando coordenadas
+      try {
+        String estimada = service.estimarPrevisao("Miguel", 30.000000, 30.000000, 5);
+        System.out.println("[Estimar Previsão por Coordenadas] Estimada para (30.0, 30.0) (últimos 5 dias): " + estimada);
+      } catch (ApplicationException e) {
+        System.err.println("[Estimar Previsão por Coordenadas] Erro: " + e.getMessage());
+      }
+
+      // Teste: estimar temperatura média usando nome
+      try {
+        double temperaturaMedia = service.estimarTemperatura("Miguel", "Lisboa", 5);
+        System.out.println("[Estimar Temperatura] Temperatura média para Lisboa (últimos 5 dias): " + String.format("%.2f", temperaturaMedia) + "ºC");
+      } catch (ApplicationException e) {
+        System.err.println("[Estimar Temperatura] Erro: " + e.getMessage());
+      }
+
+      // Teste: estimar temperatura média usando coordenadas
+      try {
+        double temperaturaMedia = service.estimarTemperatura("Miguel", 20.000000, 20.000000, 3);
+        System.out.println("[Estimar Temperatura por Coordenadas] Temperatura média para (20.0, 20.0) (últimos 3 dias): " + String.format("%.2f", temperaturaMedia) + "ºC");
+      } catch (ApplicationException e) {
+        System.err.println("[Estimar Temperatura por Coordenadas] Erro: " + e.getMessage());
+      }
+
+      // Teste: usar condição e temperatura juntos
+      try {
+        String condicao = service.estimarPrevisao("Miguel", "Porto", 3);
+        double temperatura = service.estimarTemperatura("Miguel", "Porto", 3);
+        System.out.println("[Previsão Completa] Porto (últimos 3 dias): " + condicao + ", " + String.format("%.2f", temperatura) + "ºC");
+      } catch (ApplicationException e) {
+        System.err.println("[Previsão Completa] Erro: " + e.getMessage());
+      }
+
       System.out.println("=== Teste concluído com sucesso ===");
 
       System.out.println("\n=== Novas Funcionalidades ===");

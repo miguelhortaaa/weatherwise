@@ -83,6 +83,8 @@ class LocalidadeRowDataGatewayTest {
 
   @Test
   void testInsert_EmptyName() {
+    // Com a nova lógica, uma localidade com nome vazio mas sem coordenadas deve falhar
+    // Mas uma string vazia "" não é null, então precisa verificar se está blank
     LocalidadeRowDataGateway localidade = new LocalidadeRowDataGateway("");
     assertThrows(PersistenceException.class, localidade::insert);
   }

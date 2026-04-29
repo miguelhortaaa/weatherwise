@@ -193,4 +193,88 @@ class WeatherServiceTransactionScriptsTest {
     // Should not throw exception
     assertTrue(true);
   }
+
+  // ========== NOVOS TESTES PARA ESTIMAR TEMPERATURA ==========
+
+  @Test
+  void testEstimarTemperatura_Success() throws ApplicationException {
+    // Para Porto, últimos 3 dias do data.sql: [23.0, 22.5, 17.8]
+    // Média = (23.0 + 22.5 + 17.8) / 3 = 21.1
+    double result = service.estimarTemperatura("TestUser", "Porto", 3);
+
+    assertEquals(21.1, result, 0.01); // Tolerância de 0.01 para comparação de doubles
+  }
+
+  @Test
+  void testEstimarTemperatura_ByCoordinates_Success() throws ApplicationException {
+    // Para Porto (20.0, 20.0), últimos 3 dias: [23.0, 22.5, 17.8]
+    double result = service.estimarTemperatura("TestUser", 20.000000, 20.000000, 3);
+
+    assertEquals(21.1, result, 0.01);
+  }
+
+  @Test
+  void testEstimarTemperatura_PrevisoesInsuficientes() {
+    ApplicationException exception =
+        assertThrows(
+            ApplicationException.class,
+            () -> {
+              service.estimarTemperatura("TestUser", "Lisboa", 10);
+            });
+    assertTrue(exception.getMessage().contains("Não foram encontradas previsões suficientes"));
+  }
+
+  @Test
+  void testEstimarTemperatura_ByCoordinates_PrevisoesInsuficientes() {
+    ApplicationException exception =
+        assertThrows(
+            ApplicationException.class,
+            () -> {
+              service.estimarTemperatura("TestUser", 10.000000, 10.000000, 10);
+            });
+    assertTrue(exception.getMessage().contains("Não foram encontradas previsões suficientes"));
+  }
+
+  @Test
+  void testEstimarTemperatura_LocalidadeNaoEncontrada() {
+    ApplicationException exception =
+        assertThrows(
+            ApplicationException.class,
+            () -> {
+              service.estimarTemperatura("TestUser", "CidadeInexistente", 5);
+            });
+    assertTrue(exception.getMessage().contains("Localidade não encontrada"));
+  }
+
+  @Test
+  void testEstimarTemperatura_ByCoordinates_LocalidadeNaoEncontrada() {
+    ApplicationException exception =
+        assertThrows(
+            ApplicationException.class,
+            () -> {
+              service.estimarTemperatura("TestUser", 99.999999, 99.999999, 5);
+            });
+    assertTrue(exception.getMessage().contains("Localidade não encontrada"));
+  }
+
+  @Test
+  void testEstimarTemperatura_CalculoCorreto() throws ApplicationException {
+    // Para Lisboa, últimos 5 dias do data.sql: [20.0, 27.6, 28.0, 19.8, 22.3]
+    // Média = (20.0 + 27.6 + 28.0 + 19.8 + 22.3) / 5 = 23.54
+    double result = service.estimarTemperatura("TestUser", "Lisboa", 5);
+
+    assertEquals(23.54, result, 0.01);
+  }
+
+  @Test
+  void testEstimarTemperatura_ComCondicao() throws ApplicationException {
+    // Testar que podemos obter condição e temperatura separadamente
+    String condicao = service.estimarPrevisao("TestUser", "Coimbra", 4);
+    double temperatura = service.estimarTemperatura("TestUser", "Coimbra", 4);
+
+    assertNotNull(condicao);
+    assertTrue(temperatura > 0);
+    // Temperatura deve ser razoável (entre -50 e 60, baseado nas constraints)
+    assertTrue(temperatura >= -50 && temperatura <= 60);
+  }
 }

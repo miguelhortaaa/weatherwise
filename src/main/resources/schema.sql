@@ -11,7 +11,9 @@ DROP TABLE IF EXISTS Localidade CASCADE;
 ------ Tabela Localidade---
 CREATE TABLE Localidade (
     id   INT GENERATED ALWAYS AS IDENTITY,
-    nome VARCHAR(50) NOT NULL,  --- ex Lisboa, Porto, Faro
+    nome VARCHAR(50),  --- ex Lisboa, Porto, Faro (pode ser NULL se usar apenas coordenadas)
+    latitude NUMERIC(10, 6),  --- latitude em graus decimais
+    longitude NUMERIC(10, 6),  --- longitude em graus decimais
 
     -- Constraints
     CONSTRAINT pk_localidade 
@@ -20,9 +22,20 @@ CREATE TABLE Localidade (
     CONSTRAINT uq_localidade_nome
         UNIQUE (nome),
     
-    CONSTRAINT chk_localidade_id
-        CHECK (id > 0)
+    CONSTRAINT uq_localidade_coordenadas
+        UNIQUE (latitude, longitude),
     
+    CONSTRAINT chk_localidade_id
+        CHECK (id > 0),
+    
+    CONSTRAINT chk_localidade_nome_ou_coordenadas
+        CHECK (nome IS NOT NULL OR (latitude IS NOT NULL AND longitude IS NOT NULL)),
+    
+    CONSTRAINT chk_localidade_latitude
+        CHECK (latitude IS NULL OR (latitude >= -90 AND latitude <= 90)),
+    
+    CONSTRAINT chk_localidade_longitude
+        CHECK (longitude IS NULL OR (longitude >= -180 AND longitude <= 180))
 
 );
 

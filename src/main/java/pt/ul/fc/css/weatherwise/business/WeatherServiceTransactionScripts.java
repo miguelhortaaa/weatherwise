@@ -141,6 +141,184 @@ public class WeatherServiceTransactionScripts {
   }
 
   /**
+   * Estima a previsão futura para uma localidade específica usando coordenadas.
+   *
+   * @param autor o autor da consulta
+   * @param latitude a latitude da localidade
+   * @param longitude a longitude da localidade
+   * @param dias o número de dias para a qual se deseja estimar a previsão
+   * @return a condição futura para a localidade, devolve a última moda com valor mais alto
+   * @throws ApplicationException se ocorrer um erro de aplicacao (ou se não houver previsões
+   *     registadas)
+   */
+  public String estimarPrevisao(String autor, double latitude, double longitude, int dias)
+      throws ApplicationException {
+
+    Integer localidadeId = null;
+
+    // Get localidade and localidadeId
+    try {
+      localidadeId = LocalidadeRowDataGateway.findByCoordinates(latitude, longitude).getId();
+    } catch (RecordNotFoundException e) {
+      throw new ApplicationException("Localidade não encontrada para as coordenadas fornecidas");
+    } catch (PersistenceException e) {
+      throw new ApplicationException("Erro ao obter localidade");
+    }
+
+    List<PrevisaoRowDataGateway> previsoes = null;
+
+    // Get last N previsions for localidade
+    try {
+      previsoes = PrevisaoRowDataGateway.findLastNDays(localidadeId, dias);
+    } catch (PersistenceException e) {
+      throw new ApplicationException("Erro ao obter previsões.");
+    }
+
+    // Check if previsoes has dias number of forecasts
+    if (previsoes.size() != dias) {
+      throw new ApplicationException(
+          "Não foram encontradas previsões suficientes. Encontradas "
+              + previsoes.size()
+              + " de "
+              + dias
+              + ".");
+    }
+
+    Map<String, Integer> modaCount = new HashMap<>();
+
+    // Iterate over previsions and add to modaCount
+    for (PrevisaoRowDataGateway previsao : previsoes) {
+      modaCount.put(previsao.getCondicao(), modaCount.getOrDefault(previsao.getCondicao(), 0) + 1);
+    }
+
+    // Get moda (2 phase)
+    String moda = null;
+    int maxCount = 0;
+
+    for (Integer count : modaCount.values()) {
+      if (count > maxCount) {
+        maxCount = count;
+      }
+    }
+
+    for (PrevisaoRowDataGateway previsao : previsoes) {
+      String currentCondicao = previsao.getCondicao();
+      if (modaCount.get(currentCondicao) == maxCount) {
+        moda = currentCondicao;
+        break;
+      }
+    }
+
+    return moda;
+  }
+
+  /**
+   * Estima a temperatura média futura para uma localidade específica com base em dados históricos.
+   * Calcula a média das temperaturas dos últimos N dias.
+   *
+   * @param autor o autor da consulta
+   * @param localidade a localidade para a qual se deseja estimar a temperatura
+   * @param dias o número de dias para calcular a média
+   * @return a temperatura média dos últimos N dias
+   * @throws ApplicationException se ocorrer um erro de aplicacao (ou se não houver previsões
+   *     registadas)
+   */
+  public double estimarTemperatura(String autor, String localidade, int dias)
+      throws ApplicationException {
+
+    Integer localidadeId = null;
+
+    // Get localidade and localidadeId
+    try {
+      localidadeId = LocalidadeRowDataGateway.findByName(localidade).getId();
+    } catch (RecordNotFoundException e) {
+      throw new ApplicationException("Localidade não encontrada");
+    } catch (PersistenceException e) {
+      throw new ApplicationException("Erro ao obter localidade");
+    }
+
+    List<PrevisaoRowDataGateway> previsoes = null;
+
+    // Get last N previsions for localidade
+    try {
+      previsoes = PrevisaoRowDataGateway.findLastNDays(localidadeId, dias);
+    } catch (PersistenceException e) {
+      throw new ApplicationException("Erro ao obter previsões.");
+    }
+
+    // Check if previsoes has dias number of forecasts
+    if (previsoes.size() != dias) {
+      throw new ApplicationException(
+          "Não foram encontradas previsões suficientes. Encontradas "
+              + previsoes.size()
+              + " de "
+              + dias
+              + ".");
+    }
+
+    // Calculate average temperature
+    double somaTemperaturas = 0.0;
+    for (PrevisaoRowDataGateway previsao : previsoes) {
+      somaTemperaturas += previsao.getTemperatura();
+    }
+
+    return somaTemperaturas / dias;
+  }
+
+  /**
+   * Estima a temperatura média futura para uma localidade específica usando coordenadas.
+   *
+   * @param autor o autor da consulta
+   * @param latitude a latitude da localidade
+   * @param longitude a longitude da localidade
+   * @param dias o número de dias para calcular a média
+   * @return a temperatura média dos últimos N dias
+   * @throws ApplicationException se ocorrer um erro de aplicacao (ou se não houver previsões
+   *     registadas)
+   */
+  public double estimarTemperatura(String autor, double latitude, double longitude, int dias)
+      throws ApplicationException {
+
+    Integer localidadeId = null;
+
+    // Get localidade and localidadeId
+    try {
+      localidadeId = LocalidadeRowDataGateway.findByCoordinates(latitude, longitude).getId();
+    } catch (RecordNotFoundException e) {
+      throw new ApplicationException("Localidade não encontrada para as coordenadas fornecidas");
+    } catch (PersistenceException e) {
+      throw new ApplicationException("Erro ao obter localidade");
+    }
+
+    List<PrevisaoRowDataGateway> previsoes = null;
+
+    // Get last N previsions for localidade
+    try {
+      previsoes = PrevisaoRowDataGateway.findLastNDays(localidadeId, dias);
+    } catch (PersistenceException e) {
+      throw new ApplicationException("Erro ao obter previsões.");
+    }
+
+    // Check if previsoes has dias number of forecasts
+    if (previsoes.size() != dias) {
+      throw new ApplicationException(
+          "Não foram encontradas previsões suficientes. Encontradas "
+              + previsoes.size()
+              + " de "
+              + dias
+              + ".");
+    }
+
+    // Calculate average temperature
+    double somaTemperaturas = 0.0;
+    for (PrevisaoRowDataGateway previsao : previsoes) {
+      somaTemperaturas += previsao.getTemperatura();
+    }
+
+    return somaTemperaturas / dias;
+  }
+
+  /**
    * Atualiza a previsão para uma localidade específica. Atualiza ou cria (caso não exista) a
    * previsão para a localidade (que também é criada caso não exista) e data especificadas.
    *

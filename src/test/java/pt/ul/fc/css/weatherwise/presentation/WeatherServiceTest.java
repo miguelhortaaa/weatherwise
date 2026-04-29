@@ -248,4 +248,86 @@ class WeatherServiceTest {
     // verificamos que a operação não lançou exceção
     assertTrue(true);
   }
+
+  // ========== NOVOS TESTES PARA ESTIMAR TEMPERATURA ==========
+
+  @Test
+  void testEstimarTemperatura_Success() throws ApplicationException {
+    // Para Porto, últimos 3 dias: [23.0, 22.5, 17.8] = média 21.1
+    double resultado = weatherService.estimarTemperatura("User", "Porto", 3);
+
+    assertEquals(21.1, resultado, 0.01);
+  }
+
+  @Test
+  void testEstimarTemperatura_ByCoordinates_Success() throws ApplicationException {
+    // Para Porto (20.0, 20.0), últimos 3 dias: [23.0, 22.5, 17.8] = média 21.1
+    double resultado = weatherService.estimarTemperatura("User", 20.000000, 20.000000, 3);
+
+    assertEquals(21.1, resultado, 0.01);
+  }
+
+  @Test
+  void testEstimarTemperatura_DiasInvalidos() {
+    ApplicationException exception =
+        assertThrows(
+            ApplicationException.class,
+            () -> {
+              weatherService.estimarTemperatura("User", "Lisboa", 20);
+            });
+    assertTrue(exception.getMessage().contains("Não foram encontradas previsões suficientes"));
+  }
+
+  @Test
+  void testEstimarTemperatura_ByCoordinates_DiasInvalidos() {
+    ApplicationException exception =
+        assertThrows(
+            ApplicationException.class,
+            () -> {
+              weatherService.estimarTemperatura("User", 10.000000, 10.000000, 20);
+            });
+    assertTrue(exception.getMessage().contains("Não foram encontradas previsões suficientes"));
+  }
+
+  @Test
+  void testEstimarTemperatura_LocalidadeInexistente() {
+    ApplicationException exception =
+        assertThrows(
+            ApplicationException.class,
+            () -> {
+              weatherService.estimarTemperatura("User", "CidadeQueNaoExiste", 5);
+            });
+    assertTrue(exception.getMessage().contains("Localidade não encontrada"));
+  }
+
+  @Test
+  void testEstimarTemperatura_ByCoordinates_LocalidadeInexistente() {
+    ApplicationException exception =
+        assertThrows(
+            ApplicationException.class,
+            () -> {
+              weatherService.estimarTemperatura("User", 99.999999, 99.999999, 5);
+            });
+    assertTrue(exception.getMessage().contains("Localidade não encontrada"));
+  }
+
+  @Test
+  void testEstimarTemperatura_ComEstimarPrevisao() throws ApplicationException {
+    // Testar que podemos usar ambos os métodos juntos
+    String condicao = weatherService.estimarPrevisao("User", "Faro", 4);
+    double temperatura = weatherService.estimarTemperatura("User", "Faro", 4);
+
+    assertNotNull(condicao);
+    assertTrue(temperatura > 0);
+    // Verificar que temperatura está dentro de limites razoáveis
+    assertTrue(temperatura >= -50 && temperatura <= 60);
+  }
+
+  @Test
+  void testEstimarTemperatura_CalculoCorreto() throws ApplicationException {
+    // Para Lisboa, últimos 5 dias: [20.0, 27.6, 28.0, 19.8, 22.3] = média 23.54
+    double resultado = weatherService.estimarTemperatura("User", "Lisboa", 5);
+
+    assertEquals(23.54, resultado, 0.01);
+  }
 }

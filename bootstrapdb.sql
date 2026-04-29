@@ -1,1 +1,1 @@
-create database testdb;
+-- create database testdb;

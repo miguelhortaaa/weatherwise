@@ -10,13 +10,12 @@ TRUNCATE TABLE Localidade RESTART IDENTITY CASCADE;
 
 -- Localidades
 
-INSERT INTO Localidade (nome) VALUES
-('Lisboa'),
-('Porto'),
-('Coimbra'),
-('Faro'),
-('Évora');
-
+INSERT INTO Localidade (nome, latitude, longitude) VALUES
+('Lisboa', 10.000000, 10.000000),
+('Porto', 20.000000, 20.000000),
+('Coimbra', 30.000000, 30.000000),
+('Faro', 40.000000, 40.000000),
+('Évora', 50.000000, 50.000000);
 
 
 
